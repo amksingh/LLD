@@ -4,8 +4,6 @@ import domain.Slot;
 import domain.VechileType;
 import repository.SlotRepository;
 
-import javax.swing.text.html.Option;
-import java.util.List;
 import java.util.Optional;
 
 public class SlotService {
@@ -35,8 +33,9 @@ public class SlotService {
     }
 
 
-    public void allocateSlot(Slot slot) {
-        slot.setOccupied(true);
-        slotRepository.save(slot);
+    public Optional<Slot> allocateAvailableSlot(
+        VechileType vechileType) {
+
+    return slotRepository.allocateAvailableSlot(vechileType);
     }
 }

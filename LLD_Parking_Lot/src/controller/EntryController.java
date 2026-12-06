@@ -6,6 +6,7 @@ import domain.Vechile;
 import service.SlotService;
 import service.TicketService;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class EntryController {
@@ -20,15 +21,20 @@ public class EntryController {
 
     public   EntryResult enterVechile(Vechile vechile){
         System.out.println("Vechile with number plate entered the parking "+vechile.getNumberPlate());
-        Slot slot = slotService.getAvailableSlot(vechile.getVechileType());
-        if(slot == null){
+        Optional<Slot> slot = slotService.allocateAvailableSlot(vechile.getVechileType());
+        if(slot.isEmpty()){
             System.out.println("No slots are available");
             return  new EntryResult(null, vechile, false);
         }
-        slotService.allocateSlot(slot);
-        Ticket ticket = ticketService.generateTicket(vechile, slot.getId());
-        System.out.println("Ticket is successfully generated with the id "+ticket.getId());
-        return new EntryResult(ticket, vechile, true);
+        try{
+            Ticket ticket = ticketService.generateTicket(vechile, slot.get().getId());
+            System.out.println("Ticket is successfully generated with the id "+ticket.getId());
+            return new EntryResult(ticket, vechile, true);
+        }catch(RuntimeException ex){
+            slotService.releaseSlot(slot.get());
+        }
+        return new EntryResult(null, vechile, false);
+        
     }
 
     public static class EntryResult {

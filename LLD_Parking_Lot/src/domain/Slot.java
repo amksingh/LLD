@@ -18,16 +18,9 @@ public class Slot {
         return id;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
 
     public VechileType getSlotType() {
         return slotType;
-    }
-
-    public void setSlotType(VechileType slotType) {
-        this.slotType = slotType;
     }
 
     public boolean isOccupied() {
@@ -36,6 +29,14 @@ public class Slot {
 
     public void setOccupied(boolean occupied) {
         isOccupied = occupied;
+    }
+
+    public synchronized  boolean tryOccupy(){
+        if(isOccupied){
+            return false;
+        }
+        isOccupied = true;
+        return true;
     }
 
 }
