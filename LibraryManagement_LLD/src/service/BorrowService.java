@@ -10,6 +10,11 @@ public class BorrowService {
     private ReservationService reservationService;
     private LoanService loanService;
 
+    public BorrowService(LibraryService libraryService, LoanService loanService, ReservationService reservationService) {
+        this.libraryService = libraryService;
+        this.loanService = loanService;
+        this.reservationService = reservationService;
+    }
 
     public synchronized void issueBook(UUID memberId, UUID bookIstb) {
         boolean canIssueTheBook = loanService.isMemberEligible(memberId);

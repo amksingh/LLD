@@ -38,7 +38,7 @@ public class Loan {
         return loanId;
     }
 
-    public String getMemberId() {
+    public UUID getMemberId() {
         return memberId;
     }
 

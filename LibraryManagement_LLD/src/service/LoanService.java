@@ -5,8 +5,10 @@ import domain.Loan;
 import domain.LoanConfig;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class LoanService {
     private Map<UUID, Loan> loanMap = new ConcurrentHashMap<>();
@@ -23,8 +25,10 @@ public class LoanService {
     }
 
     public boolean isMemberEligible(UUID memberId) {
-        int currentLoanCount = (int) loanMap.values().stream()
-                .filter(loan -> loan.getMemberId().equals(memberId) && loan.getReturnDate() != null)
+        long currentLoanCount = loanMap.values().stream()
+                .filter(Objects::nonNull)
+                .filter(loan -> Objects.equals(loan.getMemberId(), memberId))
+                .filter(loan -> loan.getReturnDate() == null)
                 .count();
         return currentLoanCount < config.getMaxActiveLoan();
     }

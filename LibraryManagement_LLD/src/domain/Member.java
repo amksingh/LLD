@@ -13,7 +13,7 @@ public class Member {
 
     private List<Loan> borrowingHistory = new ArrayList<>();
 
-    public Member(String contactInfo, String memberId, String name) {
+    public Member(String contactInfo, String name) {
         this.contactInfo = contactInfo;
         this.memberId = UUID.randomUUID();
         this.name = name;
