@@ -3,10 +3,11 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 public class Member {
 
-    private String memberId;
+    private UUID memberId;
     private String name;
     private String contactInfo;
 
@@ -14,7 +15,7 @@ public class Member {
 
     public Member(String contactInfo, String memberId, String name) {
         this.contactInfo = contactInfo;
-        this.memberId = memberId;
+        this.memberId = UUID.randomUUID();
         this.name = name;
     }
 
@@ -26,7 +27,7 @@ public class Member {
         return Collections.unmodifiableList(borrowingHistory);
     }
 
-    public String getMemberId() {
+    public UUID getMemberId() {
         return memberId;
     }
 

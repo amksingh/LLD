@@ -3,24 +3,37 @@ package service;
 import domain.BookCopy;
 import domain.Loan;
 import domain.LoanConfig;
-import repo.LoanRepository;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LoanService {
+    private Map<UUID, Loan> loanMap = new ConcurrentHashMap<>();
+    private  LoanConfig config;
 
-    private LoanRepository loanRepository;
-    private LoanConfig loanConfig;
-
-    public LoanService(LoanRepository loanRepository, LoanConfig config) {
-        this.loanRepository = loanRepository;
-        this.loanConfig = config;
+    public LoanService(LoanConfig config) {
+        this.config = config;
     }
 
-    public void createLoan(String memberId, BookCopy isAvailable) {
-        Loan loan = new Loan(memberId, isAvailable, memberId, loanConfig.getMaxDuration());
-        loanRepository.save(loan);
+    public  Loan createLoan(BookCopy copy, UUID memberId){
+        Loan loan = new Loan(copy, memberId, config.getMaxDuration());
+        loanMap.put(loan.getLoanId(), loan);
+        return loan;
     }
 
-    public Loan findLoanByMemberId(String memberId) {
-        return loanRepository.findLoanByMemberId(memberId);
+    public boolean isMemberEligible(UUID memberId) {
+        int currentLoanCount = (int) loanMap.values().stream()
+                .filter(loan -> loan.getMemberId().equals(memberId) && loan.getReturnDate() != null)
+                .count();
+        return currentLoanCount < config.getMaxActiveLoan();
+    }
+
+    public void updateLoanStatus(UUID memberId, BookCopy bookCopy) {
+        Loan loan = loanMap.values().stream()
+                .filter(loan1 -> loan1.getMemberId().equals(memberId) && loan1.getBookCopy().equals(bookCopy))
+                .findFirst().orElse(null);
+        loan.setReturnDate(LocalDateTime.now());
     }
 }
+

@@ -1,19 +1,20 @@
 package domain;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class Loan {
 
-    private String loanId;
-    private String memberId;
+    private UUID loanId;
+    private UUID memberId;
     private BookCopy bookCopy;
     private LocalDateTime issuedDate;
     private LocalDateTime dueDate;
     private LocalDateTime returnDate;
 
-    public Loan(String loanId, BookCopy bookCopy, String memberId,
+    public Loan(BookCopy bookCopy, UUID memberId,
                 int loanDurationDays) {
-        this.loanId = loanId;
+        this.loanId = UUID.randomUUID();
         this.bookCopy = bookCopy;
         this.memberId = memberId;
         this.issuedDate = LocalDateTime.now();
@@ -33,7 +34,7 @@ public class Loan {
         return issuedDate;
     }
 
-    public String getLoanId() {
+    public UUID getLoanId() {
         return loanId;
     }
 

@@ -4,7 +4,7 @@ import java.util.*;
 
 public class Book {
 
-    private String isbn;
+    private UUID isbn;
     private String title;
     private String author;
     private int publicationYear;
@@ -12,8 +12,8 @@ public class Book {
     private List<BookCopy> copies;
     private Queue<BorrowRequest> waitingList;
 
-    public Book(String isbn, String author, int publicationYear, String title) {
-        this.isbn = isbn;
+    public Book(String author, int publicationYear, String title) {
+        this.isbn = UUID.randomUUID();
         this.author = author;
         this.publicationYear = publicationYear;
         this.title = title;
@@ -33,7 +33,7 @@ public class Book {
         return waitingList;
     }
 
-    public String getIsbn() {
+    public UUID getIsbn() {
         return isbn;
     }
 
@@ -52,5 +52,11 @@ public class Book {
         BorrowRequest request = waitingList.stream().filter(borrowRequest ->
                 borrowRequest.getBorrowStatus().equals(BorrowStatus.WAITING)).findFirst().orElse(null);
         return request;
+    }
+
+    public BookCopy getAvailableCopy() {
+        BookCopy copy = copies.stream().filter(bookCopy -> bookCopy.getBookStatus().equals(BookStatus.AVAILABLE))
+                .findFirst().orElse(null);
+        return copy;
     }
 }

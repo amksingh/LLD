@@ -1,16 +1,18 @@
 package domain;
 
+import java.util.UUID;
+
 public class BorrowRequest {
-    private String requestId;
+    private UUID requestId;
     private  Book book;
-    private String memberId;
+    private UUID memberId;
     private BorrowStatus borrowStatus;
 
-    public BorrowRequest(Book book, BorrowStatus borrowStatus, String memberId, String requestId) {
+    public BorrowRequest(Book book, UUID memberId) {
         this.book = book;
-        this.borrowStatus = borrowStatus;
+        this.borrowStatus = BorrowStatus.WAITING;
         this.memberId = memberId;
-        this.requestId = requestId;
+        this.requestId = UUID.randomUUID();
     }
 
     public BorrowStatus getBorrowStatus() {
@@ -24,6 +26,15 @@ public class BorrowRequest {
         this.borrowStatus = BorrowStatus.CANCELLED;
     }
 
-    public void setStatus(BorrowStatus borrowStatus) {
+    public Book getBook() {
+        return book;
+    }
+
+    public UUID getMemberId() {
+        return memberId;
+    }
+
+    public UUID getRequestId() {
+        return requestId;
     }
 }

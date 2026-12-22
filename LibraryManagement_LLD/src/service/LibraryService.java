@@ -4,58 +4,45 @@ import domain.Book;
 import domain.BookCopy;
 import domain.LoanConfig;
 import domain.Member;
-import repo.LibraryRepository;
-import repo.LoanRepository;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LibraryService {
 
-    private LoanConfig loanConfig;
-    private LibraryRepository libraryRepository;
-    private LoanRepository loanRepository;
+    Map<UUID, Book> bookMap = new ConcurrentHashMap<>();
+    Map<UUID, BookCopy> bookCopyMap = new ConcurrentHashMap<>();
+    Map<UUID, Member> memberMap = new ConcurrentHashMap<>();
 
-    public LibraryService(LibraryRepository libraryRepository, LoanConfig loanConfig) {
-        this.libraryRepository = libraryRepository;
-        this.loanConfig = loanConfig;
+    public void addBook(Book book){
+        System.out.println("adding book to the libaray catalog");
+        bookMap.put(book.getIsbn(), book);
     }
 
-    public void addBook(Book book) {
-        libraryRepository.save(book);
+    public  void addBookCopies(BookCopy bookCopy){
+        System.out.println("adding book copies");
+        bookCopyMap.put(bookCopy.getBarcode(), bookCopy);
     }
 
-    public void addBookCopies(BookCopy bookCopy) {
-        libraryRepository.saveBookCopies(bookCopy);
+    public  void addMember(Member member){
+        System.out.println("adding member to the library system");
+        memberMap.put(member.getMemberId(), member);
     }
 
-
-    public void addMember(Member member) {
-        System.out.println("adding member to the repository");
-        libraryRepository.saveMember(member);
+    public  boolean isMemberValid(UUID memberId){
+        return memberMap.containsKey(memberId);
     }
 
-    public Book findBookByIsbn(String bookIsbn) {
-        return libraryRepository.findBookByIsbn(bookIsbn);
+    public  boolean isValidBookCopy(UUID barcode){
+        return bookCopyMap.containsKey(barcode);
     }
 
-    public boolean isValidMember(String memberId) {
-        Member member = libraryRepository.findMemberById(memberId);
-        if(member == null){
-            System.out.println("No member is been found with this id");
-            return false;
-        }
-        int acitveLoan = loanRepository.findActiveLoanCount(memberId);
-        if(acitveLoan < loanConfig.getMaxActiveLoan()){
-            return true;
-        }else{
-            System.out.println("member already have more than max active loan");
-            return false;
-        }
+    public Book getBookDetails(UUID bookIstb) {
+        return bookMap.get(bookIstb);
     }
 
-    public Book getBookByIsbn(String bookIsbn) {
-        return libraryRepository.getBookByIsbn(bookIsbn);
-    }
-
-    public BookCopy findBookCopyByBarcode(String barcode) {
-        return libraryRepository.getBookCopyByBarcode(barcode);
+    public BookCopy getBookCopy(UUID barcode) {
+        return bookCopyMap.get(barcode);
     }
 }
