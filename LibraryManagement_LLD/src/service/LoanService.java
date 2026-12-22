@@ -35,8 +35,11 @@ public class LoanService {
 
     public void updateLoanStatus(UUID memberId, BookCopy bookCopy) {
         Loan loan = loanMap.values().stream()
-                .filter(loan1 -> loan1.getMemberId().equals(memberId) && loan1.getBookCopy().equals(bookCopy))
-                .findFirst().orElse(null);
+                        .filter(Objects::nonNull)
+                                .filter(loan1 -> Objects.equals(loan1.getMemberId(), memberId))
+                .filter(loan1 -> Objects.equals(loan1.getBookCopy(), bookCopy))
+                        .findFirst().orElse(null);
+        if(loan != null)
         loan.setReturnDate(LocalDateTime.now());
     }
 }

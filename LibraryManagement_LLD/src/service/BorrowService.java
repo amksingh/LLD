@@ -3,12 +3,18 @@ package service;
 import domain.*;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class BorrowService {
     private LibraryService libraryService;
     private ReservationService reservationService;
     private LoanService loanService;
+
+    private final Map<UUID, ReentrantLock> bookLocks =
+            new ConcurrentHashMap<>();
 
     public BorrowService(LibraryService libraryService, LoanService loanService, ReservationService reservationService) {
         this.libraryService = libraryService;
@@ -17,6 +23,11 @@ public class BorrowService {
     }
 
     public synchronized void issueBook(UUID memberId, UUID bookIstb) {
+        boolean isValidmember = libraryService.isMemberValid(memberId);
+        if(!isValidmember){
+            System.out.println("Member is not a valid user");
+            return;
+        }
         boolean canIssueTheBook = loanService.isMemberEligible(memberId);
         if (!canIssueTheBook) {
             System.out.println("Member has already reached the limit and he could not issue the book");
@@ -49,8 +60,19 @@ public class BorrowService {
             return;
         }
         Book book = bookCopy.getBook();
-        reservationService.checkActiveBorrowRequest(book, bookCopy);
-        loanService.updateLoanStatus(memberId, bookCopy);
+        UUID bookId = book.getIsbn();
+        ReentrantLock lock = bookLocks.computeIfAbsent(
+                bookId,
+                id -> new ReentrantLock()
+        );
+        lock.lock();
+        try {
+
+            reservationService.checkActiveBorrowRequest(book, bookCopy);
+            loanService.updateLoanStatus(memberId, bookCopy);
+        }finally {
+            lock.unlock();
+        }
     }
 }
 
