@@ -33,14 +33,20 @@ public class LoanService {
         return currentLoanCount < config.getMaxActiveLoan();
     }
 
-    public void updateLoanStatus(UUID memberId, BookCopy bookCopy) {
+
+
+    public Loan getActiceLoanByBarcode(UUID barcode) {
         Loan loan = loanMap.values().stream()
-                        .filter(Objects::nonNull)
-                                .filter(loan1 -> Objects.equals(loan1.getMemberId(), memberId))
-                .filter(loan1 -> Objects.equals(loan1.getBookCopy(), bookCopy))
-                        .findFirst().orElse(null);
-        if(loan != null)
-        loan.setReturnDate(LocalDateTime.now());
+                .filter(Objects::nonNull)
+                .filter(loan1 -> loan1.getBookCopy().getBarcode().equals(barcode))
+                .findFirst().orElse(null);
+        return loan;
+    }
+
+    public void updateLoan(Loan loan) {
+        Loan loan1 = loanMap.get(loan.getLoanId());
+        loan1.setReturnDate(LocalDateTime.now());
+
     }
 }
 

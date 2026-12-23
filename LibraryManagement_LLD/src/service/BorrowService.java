@@ -22,33 +22,41 @@ public class BorrowService {
         this.reservationService = reservationService;
     }
 
-    public synchronized void issueBook(UUID memberId, UUID bookIstb) {
+    public  void issueBook(UUID memberId, UUID bookIstb) {
         boolean isValidmember = libraryService.isMemberValid(memberId);
         if(!isValidmember){
             System.out.println("Member is not a valid user");
             return;
         }
+        Book book = libraryService.getBookDetails(bookIstb);
         boolean canIssueTheBook = loanService.isMemberEligible(memberId);
         if (!canIssueTheBook) {
             System.out.println("Member has already reached the limit and he could not issue the book");
             return;
         }
-        Book book = libraryService.getBookDetails(bookIstb);
+
         if (book == null) {
             System.out.println("The requested book is not present in the catalog");
             return;
         }
-        BookCopy copies = book.getAvailableCopy();
-        if (copies == null) {
-            System.out.println("Currently all the copies are been issued adding the request in the waiting list");
-            BorrowRequest request = reservationService.createBorrowRequest(book, memberId);
-        } else {
+        ReentrantLock lock = getBookLock(book.getIsbn());
+        lock.lock();
+        try {
+            BookCopy copies = book.getAvailableCopy();
+            if (copies == null) {
+                System.out.println("Currently all the copies are been issued adding the request in the waiting list");
+                BorrowRequest request = reservationService.createBorrowRequest(book, memberId);
+                return;
+            } else {
 
 
-            copies.setBookStatus(BookStatus.ISSUED);
-            Loan loan = loanService.createLoan(copies, memberId);
-            System.out.println("book is successfully issued with the id " + loan.getMemberId());
+                copies.setBookStatus(BookStatus.ISSUED);
+                Loan loan = loanService.createLoan(copies, memberId);
+                System.out.println("book is successfully issued with the id " + loan.getMemberId());
 
+            }
+        }finally {
+            lock.unlock();
         }
     }
 
@@ -61,18 +69,29 @@ public class BorrowService {
         }
         Book book = bookCopy.getBook();
         UUID bookId = book.getIsbn();
-        ReentrantLock lock = bookLocks.computeIfAbsent(
-                bookId,
-                id -> new ReentrantLock()
-        );
+        ReentrantLock lock = getBookLock(bookId);
         lock.lock();
         try {
 
             reservationService.checkActiveBorrowRequest(book, bookCopy);
-            loanService.updateLoanStatus(memberId, bookCopy);
+            Loan loan = loanService.getActiceLoanByBarcode(bookCopy.getBarcode());
+            if(loan == null){
+                System.out.println("There is no active loan on this barcode");
+                return;
+            }
+            loanService.updateLoan(loan);
+            System.out.println("loan is been settled book succesfully returned");
+
         }finally {
             lock.unlock();
         }
+    }
+
+    private ReentrantLock getBookLock(UUID bookId) {
+        return bookLocks.computeIfAbsent(
+                bookId,
+                id -> new ReentrantLock()
+        );
     }
 }
 
