@@ -45,4 +45,8 @@ public class LibraryService {
     public BookCopy getBookCopy(UUID barcode) {
         return bookCopyMap.get(barcode);
     }
+
+    public Member getMember(UUID memberId) {
+       return  memberMap.get(memberId);
+    }
 }

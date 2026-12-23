@@ -37,4 +37,8 @@ public class BorrowRequest {
     public UUID getRequestId() {
         return requestId;
     }
+
+    public void markRequestAsAllocated() {
+        borrowStatus = BorrowStatus.ALLOCATED;
+    }
 }

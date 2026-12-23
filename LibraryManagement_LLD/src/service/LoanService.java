@@ -48,5 +48,14 @@ public class LoanService {
         loan1.setReturnDate(LocalDateTime.now());
 
     }
+
+    public int getActiveLoanByMemberId(UUID memberId) {
+        int count = (int) loanMap.values().stream()
+                .filter(Objects::nonNull)
+                .filter(loan -> loan.getMemberId().equals(memberId))
+                .filter(loan -> loan.getReturnDate() == null)
+                .count();
+        return count;
+    }
 }
 
