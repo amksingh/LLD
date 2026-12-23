@@ -3,7 +3,9 @@ package service;
 import domain.*;
 
 import java.time.LocalDateTime;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
@@ -43,6 +45,19 @@ public class BorrowService {
             if (!canIssueTheBook) {
                 System.out.println("Member has already reached the limit and he could not issue the book");
                 return;
+            }
+            BookCopy copy = reservationService.isCopyReservedForMember(memberId);
+            if(copy != null){
+                Queue<BorrowRequest> requests = book.getWaitingList();
+                Iterator<BorrowRequest> iterator = requests.iterator();
+                while(iterator.hasNext()){
+                    BorrowRequest request = iterator.next();
+                    if(request.getMemberId().equals(memberId)){
+                        iterator.remove();
+                        copy.setBookStatus(BookStatus.AVAILABLE);
+                        break;
+                    }
+                }
             }
             BookCopy copies = book.getAvailableCopy();
             if (copies == null) {

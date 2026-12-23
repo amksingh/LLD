@@ -2,15 +2,15 @@ package service;
 
 import domain.*;
 
-import java.util.Iterator;
-import java.util.Queue;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ReservationService {
 
     private  LibraryService service;
     private  LoanService loanService;
+
+    private Map<UUID, BookCopy> reservationMap = new ConcurrentHashMap<>();
 
     public ReservationService(LibraryService service,LoanService loanService) {
         this.service = service;
@@ -42,11 +42,17 @@ public class ReservationService {
             bookCopy.setBookStatus(BookStatus.RESERVED);
             System.out.println("the book has been allocatied to "+request.getMemberId());
             Member member = service.getMember(request.getMemberId());
+
             if(member != null){
+                reservationMap.put(member.getMemberId(), bookCopy);
                 System.out.println("the book have been successfully issued to the member "+member.getName());
             }
         }else{
             bookCopy.setBookStatus(BookStatus.AVAILABLE);
         }
+    }
+
+    public BookCopy isCopyReservedForMember(UUID memberId) {
+        return reservationMap.get(memberId);
     }
 }

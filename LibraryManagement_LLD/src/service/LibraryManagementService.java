@@ -51,6 +51,7 @@ public class LibraryManagementService {
         System.out.println("current count of pending request is "+book.getWaitingList().size());
         borrowService.issueBook(member1.getMemberId(), book1.getIsbn());
         borrowService.returnBook(bookCopy);
+        borrowService.issueBook(member1.getMemberId(), book.getIsbn());
 
 
 
