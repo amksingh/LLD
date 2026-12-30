@@ -25,9 +25,11 @@ public class ReservationService {
         Iterator<BorrowRequest> iterator = requests.iterator();
         while(iterator.hasNext()){
             BorrowRequest request = iterator.next();
-            request.markRequestAsAllocated();
-            bookCopy.setStatus(BookStaus.RESERVED);
-            return true;
+            if(request.getStatus().equals(RequestStatus.CREATED)) {
+                request.markRequestAsAllocated();
+                bookCopy.setStatus(BookStaus.RESERVED);
+                return true;
+            }
         }
         return false;
     }
@@ -38,7 +40,8 @@ public class ReservationService {
         Iterator<BorrowRequest> iterator = requests.iterator();
         while(iterator.hasNext()){
             BorrowRequest request = iterator.next();
-            if(request.getStatus().equals(RequestStatus.ALLOCATED)){
+            if( request.getStatus() == RequestStatus.ALLOCATED
+                    && request.getMemberId().equals(id)){
                 borrowRequest = request;
                 iterator.remove();
                 return  borrowRequest;
