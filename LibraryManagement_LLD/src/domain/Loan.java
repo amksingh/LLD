@@ -5,52 +5,48 @@ import java.util.UUID;
 
 public class Loan {
 
-    private UUID loanId;
-    private UUID memberId;
-    private BookCopy bookCopy;
-    private LocalDateTime issuedDate;
-    private LocalDateTime dueDate;
+    private UUID loadId;
+    private BookCopy copy;
+    private  Member member;
+    private LocalDateTime issueDate;
     private LocalDateTime returnDate;
+    private  boolean isActive;
 
-    public Loan(BookCopy bookCopy, UUID memberId,
-                int loanDurationDays) {
-        this.loanId = UUID.randomUUID();
-        this.bookCopy = bookCopy;
-        this.memberId = memberId;
-        this.issuedDate = LocalDateTime.now();
-        this.dueDate = issuedDate.plusDays(loanDurationDays);
+    public Loan(BookCopy copy, Member member, LocalDateTime issueDate) {
+        this.copy = copy;
+        this.member = member;
+        this.issueDate = issueDate;
+        this.loadId = UUID.randomUUID();
+        this.isActive = true;
         this.returnDate = null;
     }
 
-    public BookCopy getBookCopy() {
-        return bookCopy;
+
+    public UUID getLoadId() {
+        return loadId;
     }
 
-    public LocalDateTime getDueDate() {
-        return dueDate;
+    public BookCopy getCopy() {
+        return copy;
     }
 
-    public LocalDateTime getIssuedDate() {
-        return issuedDate;
+    public Member getMember() {
+        return member;
     }
 
-    public UUID getLoanId() {
-        return loanId;
-    }
-
-    public UUID getMemberId() {
-        return memberId;
+    public LocalDateTime getIssueDate() {
+        return issueDate;
     }
 
     public LocalDateTime getReturnDate() {
         return returnDate;
     }
 
-    public void setReturnDate(LocalDateTime returnDate) {
-        this.returnDate = returnDate;
+    public boolean isActive() {
+        return this.returnDate == null;
     }
 
-    public  boolean isActiveLoan(){
-        return returnDate==null;
+    public void setReturnDate(LocalDateTime now) {
+        this.returnDate = now;
     }
 }

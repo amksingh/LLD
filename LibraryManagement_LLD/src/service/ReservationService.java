@@ -2,57 +2,33 @@ package service;
 
 import domain.*;
 
-import java.util.*;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Queue;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ReservationService {
 
-    private  LibraryService service;
-    private  LoanService loanService;
+    Map<UUID, BorrowRequest> borrowRequestMap = new ConcurrentHashMap<>();
 
-    private Map<UUID, BookCopy> reservationMap = new ConcurrentHashMap<>();
-
-    public ReservationService(LibraryService service,LoanService loanService) {
-        this.service = service;
-        this.loanService = loanService;
-
-    }
-
-    public BorrowRequest createBorrowRequest(Book book, UUID memberId) {
+    public  void createBorrowRequest(Book book, UUID memberId){
+        System.out.println("Creating the borrow request for the member");
         BorrowRequest request = new BorrowRequest(book, memberId);
-        System.out.println("borrow request has been created with id "+request.getRequestId());
-        book.addRequestToWaitingList(request);
-        System.out.println("request has been succesfull added to the waiting list");
-        return request;
+        borrowRequestMap.put(memberId, request);
+        book.addRequest(request);
+        System.out.println("The request successfully added in the queue");
     }
 
-    public void checkActiveBorrowRequest(Book book, BookCopy bookCopy) {
-        BorrowRequest request = null;
-        Queue<BorrowRequest> requestList = book.getWaitingList();
-        Iterator iterator = requestList.iterator();
+    public boolean processPendingRequest(Book book, BookCopy bookCopy) {
+        Queue<BorrowRequest> requests = book.getRequestQueue();
+        Iterator<BorrowRequest> iterator = requests.iterator();
         while(iterator.hasNext()){
-            BorrowRequest req = (BorrowRequest) iterator.next();
-            if(loanService.isMemberEligible(req.getMemberId())){
-                request = req;
-                break;
-            }
-        }
-        if(request != null){
+            BorrowRequest request = iterator.next();
             request.markRequestAsAllocated();
-            bookCopy.setBookStatus(BookStatus.RESERVED);
-            System.out.println("the book has been allocatied to "+request.getMemberId());
-            Member member = service.getMember(request.getMemberId());
-
-            if(member != null){
-                reservationMap.put(member.getMemberId(), bookCopy);
-                System.out.println("the book have been successfully issued to the member "+member.getName());
-            }
-        }else{
-            bookCopy.setBookStatus(BookStatus.AVAILABLE);
+            bookCopy.setStatus(BookStaus.RESERVED);
+            return true;
         }
-    }
-
-    public BookCopy isCopyReservedForMember(UUID memberId) {
-        return reservationMap.get(memberId);
+        return false;
     }
 }

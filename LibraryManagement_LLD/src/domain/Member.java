@@ -1,41 +1,33 @@
 package domain;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
 
 public class Member {
-
-    private UUID memberId;
+    private UUID id;
     private String name;
-    private String contactInfo;
+    private String email;
+    private String phoneNumber;
 
-    private List<Loan> borrowingHistory = new ArrayList<>();
+    private BorrowingPolicy borrowingPolicy;
 
-    public Member(String contactInfo, String name) {
-        this.contactInfo = contactInfo;
-        this.memberId = UUID.randomUUID();
+    public Member(String name, String email, String phoneNumber, BorrowingPolicy borrowingPolicy) {
         this.name = name;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.borrowingPolicy = borrowingPolicy;
+        this.id  = UUID.randomUUID();
     }
 
-    public String getContactInfo() {
-        return contactInfo;
+
+    public UUID getId() {
+        return this.id;
     }
 
-    public List<Loan> getBorrowingHistory() {
-        return Collections.unmodifiableList(borrowingHistory);
-    }
-
-    public UUID getMemberId() {
-        return memberId;
+    public  boolean canIssueBook(int loanCount){
+        return loanCount < borrowingPolicy.getCountOfActiveLoan();
     }
 
     public String getName() {
         return name;
-    }
-
-    public  void addLoan(Loan loan){
-        borrowingHistory.add(loan);
     }
 }

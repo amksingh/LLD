@@ -1,61 +1,44 @@
 package service;
 
 import domain.BookCopy;
+import domain.BorrowingPolicy;
 import domain.Loan;
-import domain.LoanConfig;
+import domain.Member;
+
+import javax.swing.text.html.Option;
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class LoanService {
-    private Map<UUID, Loan> loanMap = new ConcurrentHashMap<>();
-    private  LoanConfig config;
 
-    public LoanService(LoanConfig config) {
-        this.config = config;
-    }
+    Map<UUID, Loan> loans  = new ConcurrentHashMap<>();
+    Map<UUID, List<Loan>> memberLoan = new ConcurrentHashMap<>();
 
-    public  Loan createLoan(BookCopy copy, UUID memberId){
-        Loan loan = new Loan(copy, memberId, config.getMaxDuration());
-        loanMap.put(loan.getLoanId(), loan);
+    public Loan createLoan(BookCopy copy, Member member){
+        System.out.println("creating the loan for the member "+member.getId());
+        Loan loan = new Loan(copy, member, LocalDateTime.now());
+        loans.put(loan.getLoadId(), loan);
+        memberLoan.computeIfAbsent(member.getId(), k -> new ArrayList<>()).add(loan);
         return loan;
     }
 
-    public boolean isMemberEligible(UUID memberId) {
-        long currentLoanCount = loanMap.values().stream()
+    public  boolean canIssueBook(Member member){
+        int count = (int) loans.values().stream()
                 .filter(Objects::nonNull)
-                .filter(loan -> Objects.equals(loan.getMemberId(), memberId))
-                .filter(loan -> loan.getReturnDate() == null)
+                .filter(loan -> loan.getMember().getId().equals(member.getId()))
+                .filter(loan -> loan.isActive())
                 .count();
-        return currentLoanCount < config.getMaxActiveLoan();
-    }
-
-
-
-    public Loan getActiceLoanByBarcode(UUID barcode) {
-        Loan loan = loanMap.values().stream()
-                .filter(Objects::nonNull)
-                .filter(loan1 -> loan1.getBookCopy().getBarcode().equals(barcode))
-                .findFirst().orElse(null);
-        return loan;
-    }
-
-    public void updateLoan(Loan loan) {
-        Loan loan1 = loanMap.get(loan.getLoanId());
-        loan1.setReturnDate(LocalDateTime.now());
+        boolean canIssue = member.canIssueBook(count);
+        return canIssue;
 
     }
 
-    public int getActiveLoanByMemberId(UUID memberId) {
-        int count = (int) loanMap.values().stream()
-                .filter(Objects::nonNull)
-                .filter(loan -> loan.getMemberId().equals(memberId))
-                .filter(loan -> loan.getReturnDate() == null)
-                .count();
-        return count;
+    public Optional<Loan> getLoanByBookCopyAndMemberId(BookCopy bookCopy, UUID id) {
+        return loans.values().stream().filter(Objects::nonNull)
+                .filter(loan -> loan.getCopy().getBarcode().equals(bookCopy.getBarcode()))
+                .filter(loan -> loan.getMember().getId().equals(id))
+                .filter(loan -> loan.isActive())
+                .findFirst();
     }
 }
-

@@ -1,32 +1,43 @@
 package domain;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class BorrowRequest {
-    private UUID requestId;
-    private  Book book;
+
+    private UUID id;
+    private Book book;
     private UUID memberId;
-    private BorrowStatus borrowStatus;
+    private LocalDateTime creationDate;
+    private LocalDateTime activePeriod;
+    private RequestStatus status;
 
     public BorrowRequest(Book book, UUID memberId) {
         this.book = book;
-        this.borrowStatus = BorrowStatus.WAITING;
         this.memberId = memberId;
-        this.requestId = UUID.randomUUID();
+        this.id = UUID.randomUUID();
+        this.creationDate = LocalDateTime.now();
+        this.activePeriod = LocalDateTime.now().plusDays(15);
     }
 
-    public BorrowStatus getBorrowStatus() {
-        return borrowStatus;
+    public  boolean isRequestActive(){
+        return this.status == RequestStatus.CREATED;
     }
-
+    public  void markRequestAsCancelled(){
+        this.status = RequestStatus.CANCELLEDSS;
+    }
     public  void markRequestAsFullFilled(){
-        this.borrowStatus = BorrowStatus.FULLFILLED;
+        this.status = RequestStatus.FULLFILLED;
     }
-    public  void cancelledRequest(){
-        this.borrowStatus = BorrowStatus.CANCELLED;
+    public  void markRequestAsAllocated(){
+        this.status = RequestStatus.ALLOCATED;
     }
 
-    public Book getBook() {
+    public UUID getId() {
+        return id;
+    }
+
+    public Book getCopy() {
         return book;
     }
 
@@ -34,11 +45,19 @@ public class BorrowRequest {
         return memberId;
     }
 
-    public UUID getRequestId() {
-        return requestId;
+    public LocalDateTime getCreationDate() {
+        return creationDate;
     }
 
-    public void markRequestAsAllocated() {
-        borrowStatus = BorrowStatus.ALLOCATED;
+    public LocalDateTime getActivePeriod() {
+        return activePeriod;
+    }
+
+    public RequestStatus getStatus() {
+        return status;
+    }
+
+    public void markRequestAsReserved() {
+        this.status = RequestStatus.RESERVED;
     }
 }
