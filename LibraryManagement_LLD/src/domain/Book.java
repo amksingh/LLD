@@ -58,7 +58,7 @@ public class Book {
     public BorrowRequest getIsBookReservedForMember(UUID id) {
         return requestQueue.stream()
                 .filter(Objects::nonNull)
-                .filter(request -> request.getStatus().equals(RequestStatus.RESERVED))
+                .filter(request -> request.getStatus().equals(RequestStatus.ALLOCATED))
                 .findFirst().orElse(null);
     }
 

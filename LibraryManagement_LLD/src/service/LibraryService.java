@@ -58,7 +58,7 @@ public class LibraryService {
             System.out.println("The book is not present in the library catalog");
             return;
         }
-        ReentrantLock lock = lockMap.get(curBook.getIsbn());
+        ReentrantLock lock = getLock(book);
         lock.lock();
         try{
             Member curMember = members.get(member.getId());
@@ -103,7 +103,7 @@ public class LibraryService {
             return;
         }
         Book book = bookCopy.getBook();
-        ReentrantLock lock = lockMap.get(book.getIsbn());
+        ReentrantLock lock = getLock(book);
         lock.lock();
         try{
             Optional<Loan> loan = loanService.getLoanByBookCopyAndMemberId(bookCopy, member.getId());
