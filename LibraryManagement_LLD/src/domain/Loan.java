@@ -10,6 +10,7 @@ public class Loan {
     private  Member member;
     private LocalDateTime issueDate;
     private LocalDateTime returnDate;
+    private LocalDateTime dueDate;
     private  boolean isActive;
 
     public Loan(BookCopy copy, Member member, LocalDateTime issueDate) {
@@ -19,6 +20,8 @@ public class Loan {
         this.loadId = UUID.randomUUID();
         this.isActive = true;
         this.returnDate = null;
+        int days =  member.getBorrowingPolicy().getMaxLoanDuration();
+        this.dueDate = LocalDateTime.now().plusDays(days);
     }
 
 

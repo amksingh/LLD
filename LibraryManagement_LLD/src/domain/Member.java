@@ -30,4 +30,8 @@ public class Member {
     public String getName() {
         return name;
     }
+
+    public BorrowingPolicy getBorrowingPolicy() {
+        return borrowingPolicy;
+    }
 }

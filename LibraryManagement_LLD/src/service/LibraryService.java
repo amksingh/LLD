@@ -1,6 +1,7 @@
 package service;
 
 import domain.*;
+import exception.LibraryException;
 
 import javax.swing.*;
 import java.time.LocalDateTime;
@@ -18,6 +19,12 @@ public class LibraryService {
     private Map<UUID, BookCopy> copies = new ConcurrentHashMap<>();
 
     private Map<UUID, ReentrantLock> lockMap = new ConcurrentHashMap<>();
+
+    private final Map<UUID, ReentrantLock> memberLocks = new ConcurrentHashMap<>();
+
+    private ReentrantLock getMemberLock(UUID memberId) {
+        return memberLocks.computeIfAbsent(memberId, k -> new ReentrantLock());
+    }
 
     private  LoanService loanService;
     private  ReservationService reservationService;
@@ -40,10 +47,13 @@ public class LibraryService {
     public  void addBookCopy(BookCopy copy){
         Book book = copy.getBook();
         if(!books.containsKey(book.getIsbn())){
-            System.out.println("No book is present for this copy");
-            return;
+            throw new LibraryException("No book is present for this copy");
         }
         book.addBookCopy(copy);
+        boolean isPendingRequestProcessed = reservationService.processPendingRequest(book, copy);
+        if(isPendingRequestProcessed){
+            System.out.println("The copy has been reserved for the pre order member");
+        }
         copies.put(copy.getBarcode(), copy);
     }
 
@@ -55,54 +65,63 @@ public class LibraryService {
     public  void issueBook(Book book, Member member){
         Book curBook = books.get(book.getIsbn());
         if(curBook == null){
-            System.out.println("The book is not present in the library catalog");
-            return;
+            throw new LibraryException("The book is not present in the library catalog");
+
         }
-        ReentrantLock lock = getLock(book);
-        lock.lock();
+        Member curMember = members.get(member.getId());
+        if(curMember == null){
+            throw new LibraryException("Member is not valid meber");
+
+        }
+
+        ReentrantLock memberLock = getMemberLock(curMember.getId());
+        memberLock.lock();
+
         try{
-            Member curMember = members.get(member.getId());
-            if(curBook == null){
-                System.out.println("The member is not registerd in the library");
-                return;
-            }
-            boolean canIssueBook = loanService.canIssueBook(curMember);
-            if(!canIssueBook){
-                System.out.println("Member could not issue the book as total active loan count exceeds the limit");
-                return;
-            }
-            BorrowRequest request = reservationService.checkAndProccessPendingRequest(member.getId(), curBook);
-            if(request != null){
-                if(curMember.getId().equals(request.getMemberId())){
-                    BookCopy resCopy = curBook.getReservedCopy();
-                    if(resCopy != null){
-                        resCopy.setStatus(BookStaus.AVAILABLE);
+
+            ReentrantLock bookLock = getLock(book);
+            bookLock.lock();
+            try {
+
+                boolean canIssueBook = loanService.canIssueBook(curMember);
+                if (!canIssueBook) {
+                    System.out.println("Member could not issue the book as total active loan count exceeds the limit");
+                    return;
+                }
+                BorrowRequest request = reservationService.checkAndProccessPendingRequest(member.getId(), curBook);
+                if (request != null) {
+                    if (curMember.getId().equals(request.getMemberId())) {
+                        BookCopy resCopy = curBook.getReservedCopy();
+                        if (resCopy != null) {
+                            resCopy.setStatus(BookStaus.AVAILABLE);
+                        }
                     }
                 }
-            }
-            Optional<BookCopy> copy = curBook.getAvailableCopy();
-            if(copy.isEmpty()){
-                System.out.println("The book copy is currently unavailble adding the request in the queueu");
-                BorrowRequest borrowRequest = curBook.getActivePendingRequestInQeuue(curMember.getId());
-                if(borrowRequest == null)
-                reservationService.createBorrowRequest(curBook, curMember.getId());
-            }else{
-                BookCopy bookCopy = curBook.getAvailableCopy().get();
-                bookCopy.setStatus(BookStaus.ISSUED);
-                Loan loan = loanService.createLoan(bookCopy, curMember);
-                System.out.println("Book is successfully issue to the member "+curMember.getName());
+                Optional<BookCopy> copy = curBook.getAvailableCopy();
+                if (copy.isEmpty()) {
+                    System.out.println("The book copy is currently unavailble adding the request in the queueu");
+                    BorrowRequest borrowRequest = curBook.getActivePendingRequestInQeuue(curMember.getId());
+                    if (borrowRequest == null)
+                        reservationService.createBorrowRequest(curBook, curMember.getId());
+                } else {
+                    BookCopy bookCopy = curBook.getAvailableCopy().get();
+                    bookCopy.setStatus(BookStaus.ISSUED);
+                    Loan loan = loanService.createLoan(bookCopy, curMember);
+                    System.out.println("Book is successfully issue to the member " + curMember.getName());
+                }
+            }finally {
+                bookLock.unlock();
             }
 
         }finally {
-            lock.unlock();
+            memberLock.unlock();
         }
     }
 
     public  void returnBook(BookCopy copy, Member member){
         BookCopy bookCopy = copies.get(copy.getBarcode());
         if(bookCopy == null){
-            System.out.println("This copy is not issued from the library");
-            return;
+            throw new LibraryException("This copy is not issued from the library");
         }
         Book book = bookCopy.getBook();
         ReentrantLock lock = getLock(book);
@@ -110,8 +129,7 @@ public class LibraryService {
         try{
             Optional<Loan> loan = loanService.getLoanByBookCopyAndMemberId(bookCopy, member.getId());
             if(loan.isEmpty()){
-                System.out.println("No active loan is been present for this member");
-                return;
+                throw new LibraryException("No active loan is been present for this member");
             }
             Loan curLoan = loan.get();
             curLoan.setReturnDate(LocalDateTime.now());

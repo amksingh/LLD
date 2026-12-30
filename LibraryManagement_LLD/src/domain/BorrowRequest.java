@@ -25,7 +25,7 @@ public class BorrowRequest {
         return this.status == RequestStatus.CREATED;
     }
     public  void markRequestAsCancelled(){
-        this.status = RequestStatus.CANCELLEDSS;
+        this.status = RequestStatus.CANCELLED;
     }
     public  void markRequestAsFullFilled(){
         this.status = RequestStatus.FULLFILLED;
