@@ -31,4 +31,21 @@ public class ReservationService {
         }
         return false;
     }
+
+    public BorrowRequest checkAndProccessPendingRequest(UUID id, Book book) {
+        BorrowRequest borrowRequest = null;
+        Queue<BorrowRequest> requests = book.getRequestQueue();
+        Iterator<BorrowRequest> iterator = requests.iterator();
+        while(iterator.hasNext()){
+            BorrowRequest request = iterator.next();
+            if(request.getStatus().equals(RequestStatus.ALLOCATED)){
+                borrowRequest = request;
+                iterator.remove();
+                return  borrowRequest;
+            }
+        }
+        return  borrowRequest;
+    }
+
+
 }

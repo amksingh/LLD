@@ -18,6 +18,7 @@ public class BorrowRequest {
         this.id = UUID.randomUUID();
         this.creationDate = LocalDateTime.now();
         this.activePeriod = LocalDateTime.now().plusDays(15);
+        this.status = RequestStatus.CREATED;
     }
 
     public  boolean isRequestActive(){

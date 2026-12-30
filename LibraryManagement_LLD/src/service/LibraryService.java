@@ -17,7 +17,7 @@ public class LibraryService {
     private Map<UUID, Member> members = new ConcurrentHashMap<>();
     private Map<UUID, BookCopy> copies = new ConcurrentHashMap<>();
 
-    private Map<UUID, ReentrantLock> lockMap = new HashMap<>();
+    private Map<UUID, ReentrantLock> lockMap = new ConcurrentHashMap<>();
 
     private  LoanService loanService;
     private  ReservationService reservationService;
@@ -71,7 +71,7 @@ public class LibraryService {
                 System.out.println("Member could not issue the book as total active loan count exceeds the limit");
                 return;
             }
-            BorrowRequest request = curBook.getIsBookReservedForMember(curMember.getId());
+            BorrowRequest request = reservationService.checkAndProccessPendingRequest(member.getId(), curBook);
             if(request != null){
                 if(curMember.getId().equals(request.getMemberId())){
                     BookCopy resCopy = curBook.getReservedCopy();
@@ -83,6 +83,8 @@ public class LibraryService {
             Optional<BookCopy> copy = curBook.getAvailableCopy();
             if(copy.isEmpty()){
                 System.out.println("The book copy is currently unavailble adding the request in the queueu");
+                BorrowRequest borrowRequest = curBook.getActivePendingRequestInQeuue(curMember.getId());
+                if(borrowRequest == null)
                 reservationService.createBorrowRequest(curBook, curMember.getId());
             }else{
                 BookCopy bookCopy = curBook.getAvailableCopy().get();

@@ -67,4 +67,14 @@ public class Book {
                 .filter(copy -> copy.isReserved())
                 .findAny().orElse(null);
     }
+
+    public BorrowRequest getActivePendingRequestInQeuue(UUID id) {
+        return requestQueue.stream().filter(Objects::nonNull)
+                .filter(request -> request.getMemberId().equals(id)).findAny().orElse(null);
+    }
+
+    public  void
+    getPendingRequestCount(){
+        System.out.println("Total pending request count is ___________"+requestQueue.size());
+    }
 }

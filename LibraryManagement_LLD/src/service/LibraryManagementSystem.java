@@ -32,9 +32,14 @@ public class LibraryManagementSystem {
         libraryService.addMember(member1);
 
         libraryService.issueBook(book, member);
+        book.getPendingRequestCount();
         libraryService.issueBook(book, member1);
+        libraryService.issueBook(book, member1);
+        book.getPendingRequestCount();
         libraryService.returnBook(copy, member);
+        book.getPendingRequestCount();
         libraryService.issueBook(book, member1);
+        book.getPendingRequestCount();
 
     }
 }

@@ -1,5 +1,5 @@
 package domain;
 
 public enum RequestStatus {
-    CREATED, FULLFILLED, ALLOCATED, CANCELLEDSS, RESERVED
+    CREATED, FULLFILLED, ALLOCATED, RESERVED
 }
