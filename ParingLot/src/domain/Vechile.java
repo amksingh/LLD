@@ -9,4 +9,12 @@ public class Vechile {
         this.numberPlate = numberPlate;
         this.vechileType = vechileType;
     }
+
+    public String getNumberPlate() {
+        return numberPlate;
+    }
+
+    public VechileType getVechileType() {
+        return vechileType;
+    }
 }

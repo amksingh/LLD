@@ -1,6 +1,12 @@
-package domain;
+package domain.feeStrategy;
+
+import domain.Ticket;
 
 public class FixedFeeStrategy implements  FeeStrategy{
+    @Override
+    public void setRate(int amount) {
+        this.fixedCharge = amount;
+    }
 
     private  int fixedCharge;
 

@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ParkingLot {
@@ -10,6 +11,7 @@ public class ParkingLot {
     public ParkingLot(String name, String location) {
         this.name = name;
         this.location = location;
+        this.floorList = new ArrayList<>();
     }
 
     public  void addFloor(Floor floor){

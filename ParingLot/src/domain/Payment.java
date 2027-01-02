@@ -1,5 +1,7 @@
 package domain;
 
+import domain.paymentStrategy.PaymentStrategy;
+
 import java.util.UUID;
 
 public class Payment {
@@ -10,11 +12,12 @@ public class Payment {
     private PaymentStatus status;
     private PaymentStrategy paymentStrategy;
 
-    public Payment(Ticket ticket, int amount, PaymentStatus status, PaymentStrategy paymentStrategy) {
+    public Payment(Ticket ticket, int amount, PaymentStrategy paymentStrategy) {
         this.ticket = ticket;
         this.amount = amount;
-        this.status = status;
+        this.status = PaymentStatus.PROCESSING;
         this.paymentStrategy = paymentStrategy;
+        this.id = UUID.randomUUID();
     }
 
     public  void changeStrategy(PaymentStrategy strategy){
@@ -22,6 +25,32 @@ public class Payment {
     }
 
     public  void processPayment(){
-        paymentStrategy.pay(this.amount);
+        boolean isSuccessfull = paymentStrategy.pay(this.amount);
+        if(isSuccessfull){
+            this.status = PaymentStatus.SUCCESSFUL;
+        }else{
+            this.status = PaymentStatus.FAILED;
+        }
+
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Ticket getTicket() {
+        return ticket;
+    }
+
+    public int getAmount() {
+        return amount;
+    }
+
+    public PaymentStatus getStatus() {
+        return status;
+    }
+
+    public PaymentStrategy getPaymentStrategy() {
+        return paymentStrategy;
     }
 }

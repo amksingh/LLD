@@ -15,13 +15,41 @@ public class DisplayBoard {
 
     public  void displaySpotStatus(){
         List<Spot> spotList = floor.getSpots();
+
+        System.out.println("Total Car spot empty are "+getCountOfEmptySpot(VechileType.CAR)+
+                " Total Occupied Spot "+getCountOfOccupiedSpots(VechileType.CAR));
+
+        System.out.println("Total Bike spot empty are "+getCountOfEmptySpot(VechileType.BIKE)+
+                " Total Occupied Spot "+getCountOfOccupiedSpots(VechileType.BIKE));
+
+        System.out.println("Total Truck spot empty are "+getCountOfEmptySpot(VechileType.TRUCK)+
+                " Total Occupied Spot "+getCountOfOccupiedSpots(VechileType.TRUCK));
+    }
+
+    public  int getCountOfOccupiedSpots(VechileType type){
+        List<Spot> spotList = floor.getSpots();
         int occupiedSpot = (int) spotList.stream().filter(Objects::nonNull)
                 .filter(spot -> spot.isOccupied())
+                .filter(spot -> spot.getSpotType().equals(type))
                 .count();
+
+        return  occupiedSpot;
+    }
+
+    public  int getCountOfEmptySpot(VechileType type){
+        List<Spot> spotList = floor.getSpots();
         int emptySpot = (int)spotList.stream().filter(Objects::nonNull)
                 .filter(spot -> !spot.isOccupied())
+                .filter(spot -> spot.getSpotType().equals(type))
                 .count();
-        System.out.println("Total Number of Empty Spots are "+emptySpot+" Total Number of Occupied Spot "+occupiedSpot);
+        return emptySpot;
+    }
 
+    public String getId() {
+        return id;
+    }
+
+    public Floor getFloor() {
+        return floor;
     }
 }

@@ -1,24 +1,26 @@
 package domain;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class Spot {
 
     private int id;
     private VechileType spotType;
-    private boolean isOccupied;
+    private AtomicBoolean isOccupied;
     private int floorNumber;
 
     public Spot(int id, VechileType spotType, int floorNumber) {
         this.id = id;
         this.spotType = spotType;
-        this.isOccupied = false;
+        this.isOccupied = new AtomicBoolean(false);
         this.floorNumber = floorNumber;
     }
 
-    public  void markAsOccupied(){
-        this.isOccupied = true;
+    public  boolean tryOccupy(){
+        return isOccupied.compareAndSet(false, true);
     }
     public  void releaseSpot(){
-        this.isOccupied = false;
+        this.isOccupied.set(false);
     }
 
     public int getId() {
@@ -30,7 +32,7 @@ public class Spot {
     }
 
     public boolean isOccupied() {
-        return isOccupied;
+        return isOccupied.get();
     }
 
     public int getFloorNumber() {

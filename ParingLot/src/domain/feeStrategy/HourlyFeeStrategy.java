@@ -1,9 +1,15 @@
-package domain;
+package domain.feeStrategy;
+
+import domain.Ticket;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 
 public class HourlyFeeStrategy implements  FeeStrategy{
+    @Override
+    public void setRate(int amount) {
+        this.hourlyRate = amount;
+    }
 
     private  int hourlyRate;
 
@@ -19,7 +25,7 @@ public class HourlyFeeStrategy implements  FeeStrategy{
             long billableHours = (duration.toMinutes() + 59)/60;
             return (int) (billableHours * hourlyRate);
         }
-        return  -1;
+       throw new IllegalArgumentException("Please check the ticket invalid data");
     }
 
     public  void setHourlyRate(int rate){

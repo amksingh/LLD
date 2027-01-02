@@ -1,4 +1,5 @@
 package domain;
 
-public class PaymentStatus {
+public enum PaymentStatus {
+    PROCESSING, SUCCESSFUL, FAILED
 }

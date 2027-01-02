@@ -21,7 +21,7 @@ public class Ticket {
     }
 
     public  void deactivateTicket(){
-        this.status = TicketStatus.DEACTIVE;
+        this.status = TicketStatus.PAID;
         this.exitTime = LocalDateTime.now();
     }
 
